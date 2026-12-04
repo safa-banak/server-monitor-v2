@@ -1,24 +1,44 @@
-#include <iostream>
-#include <thread>
-#include <chrono>
+#include "core/AgentLoop.h"
 #include "collectors/LinuxProcCollector.h"
+#include "transport/TcpTransport.h"
+#include <iostream>
+#include <fstream>
+#include <unistd.h>
+
+std::string get_hostname() {
+    char buf[256];
+    if (gethostname(buf, sizeof(buf)) == 0) {
+        return std::string(buf);
+    }
+    return "unknown-host";
+}
+
+std::string get_host_id() {
+    std::ifstream f("/etc/machine-id");
+    std::string id;
+    if (f >> id) return id;
+    return "unknown-id";
+}
 
 int main() {
-    monitor::LinuxProcCollector collector;
+    // 1. ساخت قطعات (Dependency Injection)
+    auto collector = std::make_unique<monitor::LinuxProcCollector>();
+    auto transport = std::make_unique<monitor::TcpTransport>("127.0.0.1", 9000);
 
-    std::cout << "--- First Sample (Initializing deltas) ---\n";
-    auto s1 = collector.collect();
-    std::cout << "CPU: " << s1.cpu_pct << "%\n\n";
+    std::string host_id = get_host_id();
+    std::string hostname = get_hostname();
+    int interval_ms = 2000;
 
-    std::cout << "Waiting 1 second...\n";
-    std::this_thread::sleep_for(std::chrono::seconds(1));
+    // 2. ساخت و اجرای AgentLoop
+    monitor::AgentLoop loop(
+        std::move(collector), 
+        std::move(transport), 
+        host_id, 
+        hostname, 
+        interval_ms
+    );
 
-    std::cout << "\n--- Second Sample (Real metrics) ---\n";
-    auto s2 = collector.collect();
-    std::cout << "CPU:       " << s2.cpu_pct << " %\n";
-    std::cout << "RAM Total: " << (s2.mem_total / 1024 / 1024) << " MB\n";
-    std::cout << "RAM Used:  " << (s2.mem_used / 1024 / 1024) << " MB\n";
-    std::cout << "Load1:     " << s2.load1 << "\n";
+    loop.run(); // این متد هرگز برنمی‌گردد (Infinite Loop)
 
     return 0;
 }

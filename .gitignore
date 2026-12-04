@@ -1,4 +1,16 @@
+# Build directories
 build/
-data/
+cmake-build-debug/
+cmake-build-release/
+
+# Database files
 *.db
-compile_commands.json
+*.db-journal
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
