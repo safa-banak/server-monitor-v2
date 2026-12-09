@@ -1,2 +1,57 @@
-# server-monitor
-Linux Agent → Collector (SQLite) → Qt Dashboard.
+# 🖥️ Distributed Server Monitor
+
+A high-performance, distributed server monitoring system built from scratch using **C++20**, **Qt6**, **TCP Sockets**, and **SQLite**. 
+
+This project follows a modern microservice-like architecture, separating the data collection (Agent), storage/querying (Collector), and visualization (Qt Dashboard).
+
+## 🏗️ System Architecture
+
+```mermaid
+graph LR
+    Agent["Linux Agent<br/>(C++)"] -- "NDJSON / TCP :9000" --> Ingest["Ingest Server<br/>(Collector)"]
+    Ingest -- "SQLite INSERT" --> DB[("SQLite DB")]
+    Dashboard["Qt Dashboard<br/>(GUI)"] -- "NDJSON / TCP :9001" --> Query["Query Server<br/>(Collector)"]
+    Query -- "SQLite SELECT" --> DB
+```
+
+## ✨ Features
+- **Linux Agent**: Collects CPU, RAM, and Load metrics directly from `/proc`.
+- **TCP Collector**: High-performance, multi-threaded server for ingesting metrics.
+- **Query Server**: Separate read-only port for the dashboard to fetch data.
+- **SQLite Storage**: Lightweight, transactional database with proper indexing.
+- **Qt6 Dashboard**: Live, auto-refreshing table view of server metrics.
+- **Graceful Shutdown**: Proper signal handling (`SIGINT`) for clean exits.
+
+## 🛠️ Prerequisites
+- **OS**: Linux (Ubuntu/Debian recommended)
+- **Compiler**: GCC 10+ (C++20 support)
+- **Libraries**: `SQLite3`, `Qt6` (Core, Widgets, Network), `CMake` (3.20+)
+- **Optional**: `nlohmann/json` (included in `third_party/`)
+
+## 🚀 How to Build
+```bash
+mkdir build && cd build
+cmake ..
+make -j$(nproc)
+```
+
+## 🏃 How to Run
+You need three separate terminals:
+1. **Start the Collector**:
+   ```bash
+   ./build/collector/collector
+   ```
+2. **Start the Agent**:
+   ```bash
+   ./build/agent/agent
+   ```
+3. **Start the Dashboard**:
+   ```bash
+   ./build/dashboard/dashboard
+   ```
+
+## 🗺️ Roadmap
+- [x] End-to-End MVP (Agent -> Collector -> DB -> Dashboard)
+- [ ] Dockerize the Collector and Agent
+- [ ] Add Unit Tests (Google Test)
+- [ ] Implement Alerting (e.g., email/webhook when CPU > 90%)
