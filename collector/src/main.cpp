@@ -21,7 +21,7 @@ void signal_handler(int signum) {
 }
 
 int main() {
-    std::cout << "[Collector] Starting...\n";
+    std::cout << "[Collector] Starting..." << std::endl;
 
     // 1.Setting up a database on the stack (RAII)
     monitor::SqliteSink sink("monitor.db");
@@ -50,7 +50,7 @@ int main() {
         ingest_thread.join();
     }
 
-    std::cout << "[Collector] Shutdown complete.\n";
+    std::cout << "[Collector] Shutdown complete."<< std::endl;
     return 0;
 }
 

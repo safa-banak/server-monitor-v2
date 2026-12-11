@@ -1,4 +1,6 @@
 #include "transport/TcpTransport.h"
+#include <netdb.h>
+#include <netinet/in.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <unistd.h>
@@ -17,25 +19,36 @@ TcpTransport::~TcpTransport() {
 bool TcpTransport::connect() {
     disconnect(); // اگر از قبل باز است، ببند
 
-    sock_fd_ = socket(AF_INET, SOCK_STREAM, 0);
-    if (sock_fd_ < 0) {
-        std::cerr << "Failed to create socket\n";
+ struct addrinfo hints, *res, *p;
+    int status;
+    char port_str[6];
+    snprintf(port_str, sizeof(port_str), "%d", port_);
+
+    memset(&hints, 0, sizeof hints);
+    hints.ai_family = AF_INET; // IPv4
+    hints.ai_socktype = SOCK_STREAM; // TCP
+
+    // تابع getaddrinfo هم IP و هم Hostname رو پشتیبانی می‌کنه
+    if ((status = getaddrinfo(host_.c_str(), port_str, &hints, &res)) != 0) {
+        std::cerr << "getaddrinfo error: " << gai_strerror(status) << "\n";
         return false;
     }
 
-    sockaddr_in server_addr{};
-    server_addr.sin_family = AF_INET;
-    server_addr.sin_port = htons(port_);
+    for (p = res; p != nullptr; p = p->ai_next) {
+        sock_fd_ = socket(p->ai_family, p->ai_socktype, p->ai_protocol);
+        if (sock_fd_ == -1) continue;
 
-    if (inet_pton(AF_INET, host_.c_str(), &server_addr.sin_addr) <= 0) {
-        std::cerr << "Invalid address: " << host_ << "\n";
-        disconnect();
-        return false;
+        if (::connect(sock_fd_, p->ai_addr, p->ai_addrlen) != -1) {
+            break; // اتصال موفقیت‌آمیز بود
+        }
+        close(sock_fd_);
+        sock_fd_ = -1;
     }
 
-    if (::connect(sock_fd_, (struct sockaddr*)&server_addr, sizeof(server_addr)) < 0) {
-        std::cerr << "Connection failed to " << host_ << ":" << port_ << "\n";
-        disconnect();
+    freeaddrinfo(res);
+
+    if (sock_fd_ == -1) {
+        std::cerr << "Invalid address or connection failed: " << host_ << "\n";
         return false;
     }
 

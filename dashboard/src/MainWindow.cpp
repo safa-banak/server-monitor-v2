@@ -11,7 +11,7 @@ MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent),
       table_(new QTableWidget(this)),
       timer_(new QTimer(this)),
-      targetHostId_("0f581027f07a432685b2e843f9abe733")
+      targetHostId_("7e3fdaf1525b")
 {
     setupUi();
 

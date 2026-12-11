@@ -59,7 +59,7 @@ void QueryServer::run() {
         return;
     }
 
-    std::cout << "[QueryServer] Listening on port " << port_ << "...\n";
+    std::cout << "[QueryServer] Listening on port " << port_ << "..." << std::endl;
 
     while (running_) {
         sockaddr_in client_addr{};
@@ -117,7 +117,7 @@ void QueryServer::handle_client(int client_fd) {
     }
 
     close(client_fd);
-    std::cout << "[QueryServer] Client disconnected.\n";
+    std::cout << "[QueryServer] Client disconnected." << std::endl;
 }
 
 } // namespace monitor

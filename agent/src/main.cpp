@@ -4,6 +4,7 @@
 #include <iostream>
 #include <fstream>
 #include <unistd.h>
+#include <cstdlib>
 
 std::string get_hostname() {
     char buf[256];
@@ -17,13 +18,24 @@ std::string get_host_id() {
     std::ifstream f("/etc/machine-id");
     std::string id;
     if (f >> id) return id;
+
+ 
+    // اگر توی داکر بودیم و فایل نبود، از hostname (که همون ID کانتینر هست) استفاده کن
+    char buf[256];
+    if (gethostname(buf, sizeof(buf)) == 0) {
+        return std::string(buf);
+    }
+
     return "unknown-id";
 }
 
 int main() {
     // 1. ساخت قطعات (Dependency Injection)
     auto collector = std::make_unique<monitor::LinuxProcCollector>();
-    auto transport = std::make_unique<monitor::TcpTransport>("127.0.0.1", 9000);
+
+    const char* env_host = std::getenv("COLLECTOR_HOST");
+    std::string collector_host = env_host ? env_host : "127.0.0.1";
+    auto transport = std::make_unique<monitor::TcpTransport>(collector_host, 9000);
 
     std::string host_id = get_host_id();
     std::string hostname = get_hostname();

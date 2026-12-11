@@ -1,0 +1,31 @@
+
+services:
+  # ۱. سرویس کالکتور (سرور)
+  collector:
+    build: .
+    container_name: monitor-collector
+    command: /app/collector
+    ports:
+      - "9000:9000"   # پورت Ingest
+      - "9001:9001"   # پورت Query
+    volumes:
+      - ./data:/app/data   # ذخیره دیتابیس روی هارد اصلی (تا با ری‌استارت پاک نشه)
+    networks:
+      - monitor-net
+
+  # ۲. سرویس ایجنت (کلاینت)
+  agent:
+    build: .
+    container_name: monitor-agent
+    command: /app/agent
+    environment:
+      - COLLECTOR_HOST=collector  # به داکر می‌گیم اسم سرویس کالکتور رو به عنوان هاست استفاده کن
+    depends_on:
+      - collector                 # ایجنت فقط بعد از بالا اومدن کالکتور اجرا بشه
+    networks:
+      - monitor-net
+
+# تعریف یک شبکه اختصاصی برای اینکه کانتینرها همدیگه رو با اسم بشناسن
+networks:
+  monitor-net:
+    driver: bridge

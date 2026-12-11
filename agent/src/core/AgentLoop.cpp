@@ -20,8 +20,8 @@ AgentLoop::AgentLoop(std::unique_ptr<ICollector> collector,
 
 void AgentLoop::run() {
     std::cout << "Agent started. Host: " << hostname_ 
-              << " (ID: " << host_id_ << ")\n";
-    std::cout << "Sending metrics every " << interval_ms_ << " ms.\n";
+              << " (ID: " << host_id_ << ")" << std::endl ;
+    std::cout << "Sending metrics every " << interval_ms_ << " ms." << std::endl;
 
     int backoff_sec = 1;
 
@@ -37,7 +37,7 @@ void AgentLoop::run() {
 
         // اگر وصل شد، backoff را ریست کن
         backoff_sec = 1;
-        std::cout << "Connected to Collector.\n";
+        std::cout << "Connected to Collector." << std::endl;
 
         // 2. حلقه ارسال داده
         while (true) {

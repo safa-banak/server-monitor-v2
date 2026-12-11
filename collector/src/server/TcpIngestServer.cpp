@@ -65,7 +65,7 @@ void TcpIngestServer::run() {
         return;
     }
 
-    std::cout << "[IngestServer] Listening on port " << port_ << "...\n";
+    std::cout << "[IngestServer] Listening on port " << port_ << "..." << std::endl;
 
     // 6. حلقه Accept
     while (running_) {
