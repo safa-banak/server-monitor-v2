@@ -14,3 +14,7 @@ cmake-build-release/
 
 # OS files
 .DS_Store
+
+_deps/
+CMakeCache.txt
+CMakeFiles/

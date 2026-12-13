@@ -28,3 +28,6 @@ jobs:
     - name: Run Unit Tests
       working-directory: build
       run: ctest --output-on-failure
+
+    - name: Build Docker Image
+      run: docker build -t server-monitor:test .
