@@ -1,4 +1,5 @@
 # 🖥️ Distributed Server Monitor
+[![C++ CI Pipeline](https://github.com/safa-banak/server-monitor-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/safa-banak/server-monitor-v2/actions/workflows/ci.yml)
 
 A high-performance, distributed server monitoring system built from scratch using **C++20**, **Qt6**, **TCP Sockets**, and **SQLite**. 
 
