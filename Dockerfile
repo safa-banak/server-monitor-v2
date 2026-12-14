@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y \
     cmake \
     libsqlite3-dev \
     qt6-base-dev \
+    qt6-charts-dev\
     && rm -rf /var/lib/apt/lists/*
 
 # تنظیم پوشه کاری
