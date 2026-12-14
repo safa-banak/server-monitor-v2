@@ -2,6 +2,9 @@
 
 #include <QMainWindow>
 #include <QTableWidget>
+#include <QtCharts/QChartView>
+#include <QtCharts/QLineSeries>
+#include <QtCharts/QDateTimeAxis>
 #include <QTimer>
 #include "QueryClient.h"
 
@@ -35,6 +38,11 @@ private:
 
     // The ID of the host we want to monitor (currently hardcoded)
     QString targetHostId_;
+
+    QChartView* chartView_;
+    QLineSeries* cpuSeries_;
+    QLineSeries* memSeries_;
+    QDateTimeAxis* axisX_;
 };
 
 } // namespace monitor
